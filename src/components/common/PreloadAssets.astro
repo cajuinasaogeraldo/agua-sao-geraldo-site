@@ -1,61 +1,50 @@
 ---
-import type { Banner } from '@/types';
-import { getCollection } from 'astro:content';
+import { getActiveBanners } from '@/utils/banners';
+import { getResponsiveImage } from '@/utils/responsive-image';
 
-const allBanners = (await getCollection('banner')) as Banner[];
-
-const firstBanner = allBanners
-  .filter((banner) => banner.data.active)
-  .sort((a, b) => a.data.order - b.data.order)[0];
+const [firstBanner] = await getActiveBanners();
 
 const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '';
+const firstBannerImage =
+  isHome && firstBanner
+    ? await getResponsiveImage(firstBanner.data.image, [640, 960, 1280, 1600])
+    : undefined;
+const firstBannerMobile =
+  isHome && firstBanner?.data.imageMobile
+    ? await getResponsiveImage(firstBanner.data.imageMobile, [480, 640, 768])
+    : undefined;
 ---
 
 <>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   {
-    isHome && firstBanner && (
+    firstBannerMobile && (
       <link
         rel="preload"
-        fetchpriority="high"
         as="image"
-        href={firstBanner.data.image.src}
+        href={firstBannerMobile.src}
+        imagesrcset={firstBannerMobile.srcSet}
+        imagesizes="100vw"
+        media="(max-width: 768px)"
         crossorigin="anonymous"
+        fetchpriority="high"
       />
     )
   }
-  <link
-    rel="preload"
-    href="https://cdn.jsdelivr.net/npm/swiper@12.0.3/swiper-bundle.min.css"
-    as="style"
-    onload="this.rel='stylesheet'"
-  />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
-    rel="preload"
-    as="style"
-    onload="this.rel='stylesheet'"
-  />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
-    rel="preload"
-    as="style"
-    onload="this.rel='stylesheet'"
-  />
-  <noscript>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      href="https://cdn.jsdelivr.net/npm/swiper@12.0.3/swiper-bundle.min.css"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
-      rel="stylesheet"
-    />
-    </noscript>
+  {
+    firstBannerImage && (
+      <link
+        rel="preload"
+        as="image"
+        href={firstBannerImage.src}
+        imagesrcset={firstBannerImage.srcSet}
+        imagesizes="100vw"
+        media={firstBannerMobile ? '(min-width: 769px)' : undefined}
+        crossorigin="anonymous"
+        fetchpriority="high"
+      />
+    )
+  }
+  <link rel="preload" as="font" href="/fonts/Poppins-400.woff2" type="font/woff2" crossorigin />
+  <link rel="preload" as="font" href="/fonts/Poppins-700.woff2" type="font/woff2" crossorigin />
+  <link rel="preload" as="font" href="/fonts/Inter-latin.woff2" type="font/woff2" crossorigin />
 </>

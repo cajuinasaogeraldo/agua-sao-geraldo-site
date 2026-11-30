@@ -1,13 +1,4 @@
 /* ===== Animations ===== */
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-
 @keyframes modal-in {
   from {
     opacity: 0;
@@ -28,12 +19,6 @@
   .about-bg {
     background-image: var(--bg-desktop);
   }
-}
-
-/* ===== BannerSliderSkeleton ===== */
-.shimmer-bg {
-  background-size: 200% 100%;
-  animation: shimmer 2s infinite linear;
 }
 
 /* ===== Content Helper Modals ===== */
@@ -774,10 +759,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .whatsapp-button::before,
-  .shimmer-bg {
-    animation: none !important;
-  }
-
   .whatsapp-card,
   .whatsapp-contact-card,
   .whatsapp-button,

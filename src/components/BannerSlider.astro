@@ -1,30 +1,24 @@
 ---
-import { getCollection } from 'astro:content';
 import BannerSwiper from './react/widgets/BannerSwiper';
-import BannerSliderSkeleton from './BannerSliderSkeleton.astro';
-import type { Banner } from '@/types';
+import { getActiveBanners } from '@/utils/banners';
+import { getResponsiveImage } from '@/utils/responsive-image';
 
-const allBanners = (await getCollection('banner')) as Banner[];
+const banners = await getActiveBanners();
 
-const banners = allBanners
-  .filter((banner): banner is Banner => banner.data.active)
-  .sort((a, b) => a.data.order - b.data.order);
-
-const bannersForReact = banners.map((banner) => ({
-  ...banner,
-  data: {
-    ...banner.data,
-    image: banner.data.image.src,
-    imageMobile: banner.data.imageMobile?.src,
-  },
-}));
+const bannersForReact = await Promise.all(
+  banners.map(async (banner) => ({
+    ...banner,
+    data: {
+      ...banner.data,
+      image: await getResponsiveImage(banner.data.image, [640, 960, 1280, 1600]),
+      imageMobile: banner.data.imageMobile
+        ? await getResponsiveImage(banner.data.imageMobile, [480, 640, 768])
+        : undefined,
+    },
+  })),
+);
 ---
 
 <div class="relative">
-  <div class="banner-skeleton-wrapper">
-    <BannerSliderSkeleton />
-  </div>
-  <div class="banner-real-wrapper">
-    <BannerSwiper banners={bannersForReact} client:load />
-  </div>
+  <BannerSwiper banners={bannersForReact} client:load />
 </div>

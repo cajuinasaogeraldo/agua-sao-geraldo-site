@@ -13,9 +13,7 @@ const news = await fetchPosts();
 const newsForReact = news.map((news: News) => ({
   id: news.id || news.slug || news.permalink,
   title: news.title,
-  excerpt: news.excerpt,
-  content: news.content,
-  Content: news.Content,
+  excerpt: (news.excerpt || news.content || '').slice(0, 300),
   image: typeof news.image === 'string' ? news.image : news.image?.src,
   permalink: news.permalink,
 }));
@@ -31,7 +29,7 @@ const newsForReact = news.map((news: News) => ({
         news={newsForReact}
         arrowNext={arrowNext.src}
         arrowPrev={arrowPrev.src}
-        client:only="react"
+        client:visible={{ rootMargin: '200px' }}
       />
     )
   }

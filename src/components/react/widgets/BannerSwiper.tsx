@@ -1,6 +1,5 @@
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { A11y, Navigation, Pagination, Autoplay, EffectFade } from 'swiper/modules';
-import { useState, useEffect } from 'react';
 import ImageOptimized from '@/components/react/common/ImageOptimized';
 import type { BannerData, BannerSwiperProps } from '../types';
 
@@ -67,26 +66,8 @@ export default function BannerSwiper({ banners }: BannerSwiperProps) {
   );
 }
 
-// Componente separado para cada slide com detecção inteligente
+// Slide: contain para imagens panorâmicas (>= 2.5:1), cover para as demais
 function BannerSlideContent({ banner, index }: { banner: BannerData; index: number }) {
-  const [objectFit, setObjectFit] = useState<'cover' | 'contain'>('cover');
-  const [imageRatio, setImageRatio] = useState<number | null>(null);
-
-  useEffect(() => {
-    const img = new Image();
-    img.onload = () => {
-      // Usa requestAnimationFrame para evitar forced reflow
-      requestAnimationFrame(() => {
-        const aspectRatio = img.width / img.height;
-        setImageRatio(aspectRatio);
-        // Se aspect ratio >= 2.5 (panorâmica tipo 3:1 ou mais), usa contain
-        // Senão (quadrado/vertical), usa cover para não cortar
-        setObjectFit(aspectRatio >= 2.5 ? 'contain' : 'cover');
-      });
-    };
-    img.src = banner.image;
-  }, [banner.image]);
-
   const {
     title,
     subtitle,
@@ -99,17 +80,22 @@ function BannerSlideContent({ banner, index }: { banner: BannerData; index: numb
     overlay,
   } = banner;
 
+  const objectFit = image.width / image.height >= 2.5 ? 'contain' : 'cover';
   const hasCTA = !!cta;
 
   const content = (
     <div className="relative size-full bg-agua-secondary-blue">
       <picture>
-        {imageMobile && <source media="(max-width: 768px)" srcSet={imageMobile} />}
+        {imageMobile && (
+          <source media="(max-width: 768px)" srcSet={imageMobile.srcSet} sizes="100vw" />
+        )}
         <ImageOptimized
-          src={image}
+          src={image.src}
+          srcSet={image.srcSet}
+          sizes="100vw"
           alt={title}
-          width={1920}
-          height={700}
+          width={image.width}
+          height={image.height}
           layout="cover"
           loading={index === 0 ? 'eager' : 'lazy'}
           fetchPriority={index === 0 ? 'high' : 'auto'}
@@ -118,7 +104,6 @@ function BannerSlideContent({ banner, index }: { banner: BannerData; index: numb
           }`}
           objectFit={objectFit}
           objectPosition="center"
-          aspectRatio={imageRatio || undefined}
         />
       </picture>
 
