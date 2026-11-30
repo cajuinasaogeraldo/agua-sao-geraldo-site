@@ -1,5 +1,5 @@
 import { useMemo, useEffect, useState } from 'react';
-import type { HTMLAttributes } from 'react';
+import type { ImgHTMLAttributes } from 'react';
 import {
   getSizes,
   getBreakpoints,
@@ -9,7 +9,7 @@ import {
 } from '@/utils/images-optimization-react';
 import type { ImageLayout } from '@/types';
 
-interface ImageOptimizedProps extends Omit<HTMLAttributes<HTMLImageElement>, 'src' | 'style'> {
+interface ImageOptimizedProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'style'> {
   src: string;
   alt: string;
   width?: number;
@@ -42,6 +42,7 @@ export default function ImageOptimized({
   loading = 'lazy',
   fetchPriority = 'auto',
   sizes: customSizes,
+  srcSet: suppliedSrcSet,
   className = '',
   layout = 'constrained',
   objectFit = 'cover',
@@ -78,7 +79,7 @@ export default function ImageOptimized({
 
   // Try to use unpic optimizer for CDN images
   useEffect(() => {
-    if (!baseConfig || !src) return;
+    if (!baseConfig || !src || suppliedSrcSet) return;
 
     const optimize = async () => {
       // Check if the image is from a supported CDN
@@ -108,7 +109,7 @@ export default function ImageOptimized({
     };
 
     optimize();
-  }, [src, width, height, baseConfig]);
+  }, [src, width, height, baseConfig, suppliedSrcSet]);
 
   if (!baseConfig) return null;
 
@@ -118,7 +119,7 @@ export default function ImageOptimized({
       alt={alt}
       width={baseConfig.width}
       height={baseConfig.height}
-      srcSet={srcSet}
+      srcSet={suppliedSrcSet || srcSet}
       sizes={baseConfig.sizes}
       loading={loading}
       fetchPriority={fetchPriority}

@@ -284,6 +284,11 @@ function buildCachingSection(rules?: CacheRule[]): string {
   <FilesMatch "\\.(css|js)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
+
+  # JS/CSS com hash no nome (ex.: client.BEIpdgwO.js) - cache de 1 ano
+  <FilesMatch "\\.[A-Za-z0-9_-]{8}\\.(js|mjs|css)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
   
   # HTML - cache curto (1 hora)
   <FilesMatch "\\.(html|htm)$">
@@ -314,6 +319,10 @@ function buildCompressionSection(compression: NonNullable<HtaccessConfig['compre
   AddOutputFilterByType DEFLATE application/rss+xml
   AddOutputFilterByType DEFLATE application/javascript
   AddOutputFilterByType DEFLATE application/x-javascript
+  AddOutputFilterByType DEFLATE text/javascript
+  AddOutputFilterByType DEFLATE application/json
+  AddOutputFilterByType DEFLATE application/manifest+json
+  AddOutputFilterByType DEFLATE image/svg+xml
 </IfModule>
 `);
   }
@@ -329,6 +338,10 @@ function buildCompressionSection(compression: NonNullable<HtaccessConfig['compre
   AddOutputFilterByType BROTLI_COMPRESS application/rss+xml
   AddOutputFilterByType BROTLI_COMPRESS application/javascript
   AddOutputFilterByType BROTLI_COMPRESS application/x-javascript
+  AddOutputFilterByType BROTLI_COMPRESS text/javascript
+  AddOutputFilterByType BROTLI_COMPRESS application/json
+  AddOutputFilterByType BROTLI_COMPRESS application/manifest+json
+  AddOutputFilterByType BROTLI_COMPRESS image/svg+xml
 </IfModule>
 `);
   }

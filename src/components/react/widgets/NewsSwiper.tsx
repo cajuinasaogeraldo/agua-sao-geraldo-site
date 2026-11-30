@@ -12,9 +12,10 @@ interface NewsSwiperProps {
 }
 
 export default function NewsSwiper({ news }: NewsSwiperProps) {
-  if (!news || news.length === 0) return null;
   const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
-  const isMobile = window.innerWidth <= 768;
+  const isMobile = () => window.matchMedia('(max-width: 768px)').matches;
+
+  if (!news || news.length === 0) return null;
 
   const handlePause = () => {
     if (swiperInstance?.autoplay) {
@@ -63,12 +64,12 @@ export default function NewsSwiper({ news }: NewsSwiperProps) {
             spaceBetween: 18,
           },
         }}
-        className="mx-auto h-fit w-full max-w-[350px] pb-4 md:max-h-[520px] md:max-w-[700px] lg:max-w-[1350px]"
+        className="news-swiper mx-auto h-fit w-full max-w-[350px] pb-4 md:max-h-[520px] md:max-w-[700px] lg:max-w-[1350px]"
       >
         {news.map((post) => (
           <SwiperSlide
-            onMouseOut={isMobile ? handleResume : () => {}}
-            onClick={isMobile ? handlePause : () => {}}
+            onMouseOut={() => isMobile() && handleResume()}
+            onClick={() => isMobile() && handlePause()}
             key={post.id}
             className="bg-white p-3 md:p-5 rounded-xl"
           >
@@ -93,7 +94,7 @@ export default function NewsSwiper({ news }: NewsSwiperProps) {
               </p>
 
               <p className="font-inter line-clamp-3 h-[4.5rem] md:h-[5.25rem] mb-3 px-1 text-sm">
-                {post.excerpt || post.content}
+                {post.excerpt}
               </p>
 
               <a

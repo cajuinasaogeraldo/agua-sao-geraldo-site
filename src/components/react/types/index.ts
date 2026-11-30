@@ -1,3 +1,4 @@
+import type { ResponsiveImageData } from '@/utils/responsive-image';
 interface GalleryLightboxProps {
   images: Array<ImageBannerType | string>;
   initialIndex?: number;
@@ -15,8 +16,8 @@ interface BannerData {
   title: string;
   subtitle?: string;
   description?: string;
-  image: string;
-  imageMobile?: string;
+  image: ResponsiveImageData;
+  imageMobile?: ResponsiveImageData;
   cta?: string;
   textPosition: 'left' | 'center' | 'right';
   textAlign: 'top' | 'middle' | 'bottom';
